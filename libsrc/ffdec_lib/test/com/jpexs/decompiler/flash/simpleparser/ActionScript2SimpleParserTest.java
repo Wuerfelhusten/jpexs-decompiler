@@ -61,6 +61,21 @@ public class ActionScript2SimpleParserTest {
     }
 
     @Test
+    public void clipEventsInitializeAndConstructAreAccepted() throws Exception {
+        List<SimpleParseException> errors = parse("on(initialize){\n   x = 1;\n}\n");
+        assertTrue(errors.isEmpty(), errors.toString());
+        errors = parse("on(construct){\n   x = 1;\n}\n");
+        assertTrue(errors.isEmpty(), errors.toString());
+    }
+
+    @Test
+    public void unknownEventIsReported() throws Exception {
+        List<SimpleParseException> errors = parse("on(explode){\n   x = 1;\n}\n");
+        assertEquals(errors.size(), 1);
+        assertTrue(errors.get(0).getMessage().startsWith("Unrecognized event type"), errors.get(0).getMessage());
+    }
+
+    @Test
     public void classWithoutClosingBraceIsReported() throws Exception {
         List<SimpleParseException> errors = parse("class Menu extends MovieClip\n{\n   var count:Number = 0;\n");
         assertEquals(errors.size(), 1);
